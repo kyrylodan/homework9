@@ -1,0 +1,27 @@
+import { Router } from "express";
+import {authMiddleware} from "../middlewares/auth.middleware";
+import {commonMiddleware} from "../middlewares/common.middleware";
+import {userController} from "../controllers/user.controller";
+import {UserValidator} from "../validator/user.validator";
+
+
+
+
+export const userRouter = Router();
+
+userRouter.get("/", userController.getList);
+
+userRouter.get("/me", authMiddleware.checkAccessToken, userController.getMe);
+userRouter.put(
+    "/me",
+    authMiddleware.checkAccessToken,
+    commonMiddleware.isBodyValid(UserValidator.update),
+    userController.updateMe,
+);
+userRouter.delete("/me", authMiddleware.checkAccessToken, userController.deleteMe);
+
+userRouter.get(
+    "/:userId",
+    commonMiddleware.isIdValid("userId"),
+    userController.getById,
+);

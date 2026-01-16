@@ -1,0 +1,26 @@
+import {Token} from "../models/token.model";
+import {IToken} from "../interface/token.interface";
+
+
+class TokenRepository {
+    public async create(dto: IToken): Promise<IToken> {
+        return await Token.create(dto);
+    }
+
+    public async findByParams(params: Partial<IToken>): Promise<IToken | null> {
+        return await Token.findOne(params);
+    }
+    public async deleteByParams(params: Partial<IToken>): Promise<void> {
+        await Token.deleteMany(params);
+    }
+    public async deleteManyByParams(params: Partial<IToken>): Promise<void> {
+        await Token.deleteMany(params);
+    }
+    public async deleteBeforeDate(date: Date): Promise<number> {
+        const { deletedCount } = await Token.deleteMany({
+            createdAt: { $lt: date },
+        });
+        return deletedCount;
+    }
+}
+export const tokenRepository = new TokenRepository()        ;
