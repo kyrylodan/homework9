@@ -3,6 +3,7 @@ import {authMiddleware} from "../middlewares/auth.middleware";
 import {commonMiddleware} from "../middlewares/common.middleware";
 import {userController} from "../controllers/user.controller";
 import {UserValidator} from "../validator/user.validator";
+import {fileMiddleware} from "../middlewares/file.middleware";
 
 
 
@@ -19,7 +20,11 @@ userRouter.put(
     userController.updateMe,
 );
 userRouter.delete("/me", authMiddleware.checkAccessToken, userController.deleteMe);
-
+userRouter.post("/me/avatar",
+    authMiddleware.checkAccessToken,
+    fileMiddleware.isFileValid(),
+    userController.uploadAvatar,
+);
 userRouter.get(
     "/:userId",
     commonMiddleware.isIdValid("userId"),

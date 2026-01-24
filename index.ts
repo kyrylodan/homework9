@@ -5,12 +5,14 @@ import { authRouter } from "./src/routes/auth.router";
 import { userRouter } from "./src/routes/user.router";
 import { ApiError } from "./src/errors/api.error";
 import { configs } from "./src/config/configs";
+import fileUpload from "express-fileupload";
 
 const app = express();
 
 // Middleware для парсингу JSON
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(fileUpload());
 
 // Логування всіх запитів
 app.use((req: Request, res: Response, next: NextFunction) => {

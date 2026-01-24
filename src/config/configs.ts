@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import {ObjectCannedACL} from "@aws-sdk/client-s3";
 dotenv.config();
 
 export const configs = {
@@ -15,5 +16,11 @@ export const configs = {
 
     SMTP_PASSWORD: process.env.SMTP_PASSWORD as string,
     SMTP_EMAIL:process.env.SMTP_EMAIL as string,
+
+    AWS_ACCESS_KEY:process.env.AWS_ACCESS_KEY,
+    AWS_SECRET_KEY:process.env.AWS_SECRET_KEY,
+    AWS_S3_BUCKET_NAME:process.env.AWS_S3_BUCKET_NAME,
+    AWS_S3_REGION:process.env.AWS_S3_REGION,
+    AWS_S3_ACL:process.env.AWS_S3_ACL as ObjectCannedACL,
 
 };

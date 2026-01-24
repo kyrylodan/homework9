@@ -1,6 +1,10 @@
 import {IUser} from "../interface/user.interface";
 import {userRepository} from "../repositories/user.repositories";
 import {ApiError} from "../errors/api.error";
+import {ITokenPayload} from "../interface/token.interface";
+import {UploadedFile} from "express-fileupload";
+import {FileItemTypeEnum} from "../enums/file.item-type.enum";
+import {s3Service} from "./s3.service";
 
 class UserService {
     public async getList(): Promise<IUser[]> {
@@ -40,6 +44,11 @@ class UserService {
 
     public async deleteById(userId: string): Promise<void> {
         await userRepository.deleteById(userId);
+    }
+    public async uploadAvatar(jwtPayload: ITokenPayload, file:UploadedFile ): Promise<IUser> {
+        const avatar = await s3Service.uploadFile(file, FileItemTypeEnum.USER, jwtPayload.userId);
+        console.log(avatar)
+        return await userService.getById(jwtPayload.userId);
     }
 }
 

@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import {IUser} from "../interface/user.interface";
 import {userService} from "../service/user.service";
+import {ITokenPayload} from "../interface/token.interface";
+import {UploadedFile} from "express-fileupload";
 class UserController {
     public async getList(req: Request, res: Response, next: NextFunction)  {
       try{
@@ -48,6 +50,20 @@ class UserController {
             const userId = req.params.userId;
             await userService.deleteById(userId);
             res.status(200).json({});
+        }catch (e) {
+            next(e);
+        }
+    }
+    public async uploadAvatar(
+        req: Request<{ userId: string }>,
+        res: Response,
+        next: NextFunction
+    ){
+        try{
+            const jwtPayload = res.locals.jwtPayload as ITokenPayload;
+            const avatar = req.files.avatar as UploadedFile;
+            const result = await userService.uploadAvatar(jwtPayload, avatar);
+            res.status(201).json(result);
         }catch (e) {
             next(e);
         }
