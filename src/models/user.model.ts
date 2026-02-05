@@ -11,10 +11,12 @@ const userSchema = new Schema<IUser>(
         email: { type: String, required: true, unique: true },
         password: { type: String, required: true, select: false },
         phone: { type: String },
+        avatar: { type: String, required: false },
         role: { type: String, enum: Object.values(RoleEnum), default: RoleEnum.USER },
         isVerified: { type: Boolean, default: false },
         passwordHistory: { type: [PasswordHistorySchema], default: [] },
         isDeleted: { type: Boolean, default: false },
+
 
         verificationToken: { type: String, select: false },
 

@@ -5,6 +5,8 @@ import {UploadedFile} from "express-fileupload";
 import {randomUUID} from "node:crypto";
 import path from "node:path";
 import {FileItemTypeEnum} from "../enums/file.item-type.enum";
+import {ApiError} from "../errors/api.error";
+import {ALLOWED_IMAGE_MIMETYPES, MAX_AVATAR_SIZE} from "../constants/file.constants";
 
 class S3Service {
     constructor(
@@ -21,7 +23,9 @@ class S3Service {
         file: UploadedFile,
         itemType: FileItemTypeEnum,
         itemId: string,
-    ): Promise<string> {
+    ): Promise<string>
+    {
+        this.validateFile(file);
         try {
             const filePath = this.buildPath(itemType, itemId, file.name);
             await this.client.send(
@@ -49,6 +53,19 @@ class S3Service {
             );
         } catch (error) {
             console.error("Error delete: ", error.message);
+        }
+        }
+    private validateFile(file: UploadedFile): void {
+        if (!file) {
+            throw new ApiError("File is required", 400);
+        }
+
+        if (file.size > MAX_AVATAR_SIZE) {
+            throw new ApiError("File is too large (max 2MB)", 400);
+        }
+
+        if (!ALLOWED_IMAGE_MIMETYPES.includes(file.mimetype)) {
+            throw new ApiError("Invalid file type", 400);
         }
     }
 

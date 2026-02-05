@@ -22,11 +22,19 @@ userRouter.put(
 userRouter.delete("/me", authMiddleware.checkAccessToken, userController.deleteMe);
 userRouter.post("/me/avatar",
     authMiddleware.checkAccessToken,
-    fileMiddleware.isFileValid(),
+    fileMiddleware.isFileValid("avatar", {
+        avatarSize: 2 * 1024 * 1024, // 2 MB
+        avatarTypes: ["image/png", "image/jpeg", "image/jpg"],
+    }),
     userController.uploadAvatar,
 );
 userRouter.get(
     "/:userId",
     commonMiddleware.isIdValid("userId"),
     userController.getById,
+);
+userRouter.delete(
+    "/avatar",
+    authMiddleware.checkAccessToken,
+    userController.deleteAvatar
 );

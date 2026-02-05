@@ -11,7 +11,7 @@ import {ITokenPair, ITokenPayload} from "../interface/token.interface";
 class TokenServise {
     public generateTokens(payload: ITokenPayload): ITokenPair {
         const accessToken = jwt.sign(payload, configs.JWT_ACCESS_SECRET, {
-            expiresIn: configs.JWT_ACCESS_EXPIRATION as SignOptions["expiresIn"],
+                expiresIn: configs.JWT_ACCESS_EXPIRATION as SignOptions["expiresIn"],
         });
         const refreshToken = jwt.sign(payload, configs.JWT_REFRESH_SECRET, {
             expiresIn: configs.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"],

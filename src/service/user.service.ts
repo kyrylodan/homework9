@@ -46,9 +46,31 @@ class UserService {
         await userRepository.deleteById(userId);
     }
     public async uploadAvatar(jwtPayload: ITokenPayload, file:UploadedFile ): Promise<IUser> {
-        const avatar = await s3Service.uploadFile(file, FileItemTypeEnum.USER, jwtPayload.userId);
+        const user = await userRepository.getById(jwtPayload.userId);
+        const avatar = await s3Service.uploadFile(file, FileItemTypeEnum.USER, user._id);
         console.log(avatar)
-        return await userService.getById(jwtPayload.userId);
+        const updateUser = await userRepository.updateById(user._id, {avatar});
+        if(user.avatar) {
+           throw new ApiError("You have an avatar", 200);
+        }
+        return updateUser;
+
+    }
+
+    public async deleteAvatar(jwtPayload: ITokenPayload): Promise<IUser> {
+        const user = await userRepository.getById(jwtPayload.userId);
+
+        if(!user.avatar) {
+            throw new ApiError("Avatar not found", 404);
+        }
+        await s3Service.deleteFile(user.avatar);
+
+        const updatedUser = await userRepository.updateById(
+            user._id,
+            { avatar: null }
+        );
+
+        return updatedUser;
     }
 }
 
