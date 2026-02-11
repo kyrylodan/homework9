@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import {IUser} from "../interface/user.interface";
+import {IUser, IUserListQuery} from "../interface/user.interface";
 import {userService} from "../service/user.service";
 import {ITokenPayload} from "../interface/token.interface";
 import {UploadedFile} from "express-fileupload";
@@ -7,7 +7,8 @@ import {userPresenter} from "../presenters/user.presenter";
 class UserController {
     public async getList(req: Request, res: Response, next: NextFunction) {
         try {
-            const users = await userService.getList();
+            const query = req.query as unknown as IUserListQuery;
+            const users = await userService.getList(query);
             res.status(200).json(users);
         } catch (e) {
             next(e);

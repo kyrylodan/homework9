@@ -10,7 +10,9 @@ import {fileMiddleware} from "../middlewares/file.middleware";
 
 export const userRouter = Router();
 
-userRouter.get("/", userController.getList);
+userRouter.get("/",
+    commonMiddleware.isQueryValid(UserValidator.listQuery),
+    userController.getList);
 
 userRouter.get("/me", authMiddleware.checkAccessToken, userController.getMe);
 userRouter.put(

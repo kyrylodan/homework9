@@ -1,9 +1,9 @@
-import {IUser} from "../interface/user.interface";
+import {IUser, IUserListQuery, IUserListResponse, IUserResponse} from "../interface/user.interface";
 import {configs} from "../config/configs";
 
 
 class UserPresenter {
-    toPublicResDto(entity: IUser){
+    public toPublicResDto(entity: IUser): IUserResponse{
         return {
             _id: entity._id,
             name: entity.name,
@@ -14,6 +14,13 @@ class UserPresenter {
             isVerified: entity.isVerified,
             isDeleted: entity.isDeleted,
         }
+    }
+    public toListResDto(entities: IUser[], total: number, query: IUserListQuery): IUserListResponse{
+       return {
+           data: entities.map(this.toPublicResDto),
+           total,
+           ...query,
+       }
     }
 }
 

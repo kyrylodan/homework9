@@ -1,14 +1,16 @@
-import {IUser} from "../interface/user.interface";
+import {IUser, IUserListQuery, IUserListResponse} from "../interface/user.interface";
 import {userRepository} from "../repositories/user.repositories";
 import {ApiError} from "../errors/api.error";
 import {ITokenPayload} from "../interface/token.interface";
 import {UploadedFile} from "express-fileupload";
 import {FileItemTypeEnum} from "../enums/file.item-type.enum";
 import {s3Service} from "./s3.service";
+import {userPresenter} from "../presenters/user.presenter";
 
 class UserService {
-    public async getList(): Promise<IUser[]> {
-        return userRepository.getList();
+    public async getList(query: IUserListQuery): Promise<IUserListResponse> {
+        const [entities, total] = await userRepository.getList(query);
+        return userPresenter.toListResDto(entities, total, query);
     }
 
     public async create(dto: Partial<IUser>): Promise<IUser> {

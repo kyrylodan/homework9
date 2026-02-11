@@ -1,12 +1,26 @@
 
 import {ApiError} from "../errors/api.error";
 import {User} from "../models/user.model";
-import {IUser} from "../interface/user.interface";
+import {IUser, IUserListQuery} from "../interface/user.interface";
+import {FilterQuery} from "mongoose";
 
 
 class UserRepository {
-    public async getList(): Promise<IUser[]> {
-        return await User.find({});
+    public async getList(query: IUserListQuery): Promise<[IUser[], number]> {
+        const filterObj: FilterQuery<IUser> = {isVerified: true};//виводить тільки verified
+        if(query.search) {
+            filterObj.name = {$regex: query.search, $options: "i"};
+            // filterObj.$or = [
+            //     {name: {$regex: query.search, $options: "i"}},
+            //     {email: {$regex: query.search, $options: "i"}}
+            // ];
+        }
+        const skip = query.limit * (query.page - 1);
+        return await Promise.all([
+
+            User.find(filterObj).limit(query.limit).skip(skip),
+            User.countDocuments(filterObj)
+        ])
     };
 
     public async create(dto: Partial<IUser>): Promise<IUser> {
